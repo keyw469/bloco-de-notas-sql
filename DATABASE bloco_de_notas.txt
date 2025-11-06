@@ -1,0 +1,90 @@
+CREATE DATABASE bloco_de_notas;
+USE bloco_de_notas;
+
+
+CREATE TABLE usuarios (
+    id_usuario INT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    senha VARCHAR(255) NOT NULL,
+    data_cadastro DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+
+CREATE TABLE categorias (
+    id_categoria INT AUTO_INCREMENT PRIMARY KEY,
+    nome_categoria VARCHAR(50) NOT NULL,
+    descricao VARCHAR(150)
+);
+
+
+CREATE TABLE notas (
+    id_nota INT AUTO_INCREMENT PRIMARY KEY,
+    id_usuario INT NOT NULL,
+    id_categoria INT,
+    titulo VARCHAR(100) NOT NULL,
+    conteudo TEXT,
+    data_criacao DATETIME DEFAULT CURRENT_TIMESTAMP,
+    ultima_edicao DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario),
+    FOREIGN KEY (id_categoria) REFERENCES categorias(id_categoria)
+);
+
+
+CREATE TABLE compartilhamentos (
+    id_compartilhamento INT AUTO_INCREMENT PRIMARY KEY,
+    id_nota INT NOT NULL,
+    id_usuario_destino INT NOT NULL,
+    permissao ENUM('leitura', 'edicao') DEFAULT 'leitura',
+    data_compartilhamento DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_nota) REFERENCES notas(id_nota),
+    FOREIGN KEY (id_usuario_destino) REFERENCES usuarios(id_usuario)
+);
+
+
+CREATE TABLE historico_edicoes (
+    id_historico INT AUTO_INCREMENT PRIMARY KEY,
+    id_nota INT NOT NULL,
+    id_usuario INT NOT NULL,
+    data_edicao DATETIME DEFAULT CURRENT_TIMESTAMP,
+    alteracao TEXT,
+    FOREIGN KEY (id_nota) REFERENCES notas(id_nota),
+    FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario)
+);
+
+
+
+INSERT INTO usuarios (nome, email, senha) VALUES
+('Isabelle Lima', 'isabelle@example.com', '12345'),
+('João Santos', 'joao.santos@example.com', 'abcde'),
+('Mariana Oliveira', 'mariana.oliveira@example.com', 'senha123'),
+('Carlos Mendes', 'carlos.mendes@example.com', 'segredo'),
+('Ana Beatriz', 'ana.beatriz@example.com', 'notas2024');
+
+
+INSERT INTO categorias (nome_categoria, descricao) VALUES
+('Pessoal', 'Anotações do dia a dia'),
+('Estudos', 'Anotações de aulas e pesquisas'),
+('Trabalho', 'Tarefas e projetos profissionais'),
+('Ideias', 'Novas ideias e inspirações'),
+('Outros', 'Anotações diversas');
+
+
+INSERT INTO notas (id_usuario, id_categoria, titulo, conteudo) VALUES
+(1, 2, 'Resumo de Física', 'Anotações sobre leis de Newton e movimento.'),
+(2, 1, 'Lista de Compras', 'Leite, pão, frutas e café.'),
+(3, 4, 'Ideia para aplicativo', 'Criar app de tarefas com IA integrada.'),
+(4, 3, 'Reunião de Projeto', 'Pontos discutidos: prazos, custos e cronograma.'),
+(5, 2, 'Revisão de Matemática', 'Equações, funções e gráficos.');
+
+
+INSERT INTO compartilhamentos (id_nota, id_usuario_destino, permissao) VALUES
+(1, 3, 'leitura'),
+(3, 1, 'edicao'),
+(5, 2, 'leitura');
+
+
+INSERT INTO historico_edicoes (id_nota, id_usuario, alteracao) VALUES
+(1, 1, 'Adicionado resumo da segunda lei de Newton.'),
+(3, 3, 'Atualizado o nome do projeto.'),
+(5, 5, 'Corrigida fórmula de função quadrática.');
